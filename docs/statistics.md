@@ -48,8 +48,8 @@ Limits:
 
 - **The interval describes noise within one session.** Between sessions (after a reboot,
   on battery, with a different thermal state) results shift by more than the interval
-  suggests. During development the same naive-vs-optimised comparison gave 9.9×, 10.0× and
-  10.9× in three sessions on one laptop, each with a tight interval. Treat the interval as
+  suggests. During development the same naive-vs-optimised comparison gave 9.1×, 9.9×,
+  10.0× and 10.9× in four sessions on one laptop, each with a tight interval. Treat the interval as
   "is there a difference right now", and re-measure before quoting a number.
 - Wall time includes process start-up (a few milliseconds; `doctor` prints it). Do not
   benchmark programs that finish in under about 20 ms.

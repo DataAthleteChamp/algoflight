@@ -50,8 +50,8 @@ one process at a time. It reports a ratio of medians with a bootstrap interval a
 a minimum effect before calling a difference.
 
 One thing this does not fix, and the documentation says so: the interval describes noise
-within a session. Across three sessions on one laptop the same comparison gave 9.9×, 10.0×
-and 10.9×, each with a tight interval. The honest reading is "clearly about ten times
+within a session. Across four sessions on one laptop the same comparison gave 9.1×, 9.9×,
+10.0× and 10.9×, each with a tight interval. The honest reading is "clearly about ten times
 faster", not "10.86×".
 
 ## Rule 4: a counterexample must stay valid
