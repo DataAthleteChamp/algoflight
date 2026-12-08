@@ -119,10 +119,7 @@ def execute(
         code = os.waitstatus_to_exitcode(raw_status)
         proc.returncode = code  # we reaped it ourselves; keep Popen consistent
 
-        ferr.seek(0, os.SEEK_END)
-        size = ferr.tell()
-        ferr.seek(max(0, size - stderr_limit))
-        err = ferr.read().decode("utf-8", "replace")
+        err = _read_stderr(ferr, stderr_limit)
 
         sig = None
         if state["timed_out"]:
@@ -152,6 +149,27 @@ def execute(
         if fout is not None:
             fout.close()
         ferr.close()
+
+
+def _read_stderr(handle, limit: int) -> str:
+    """The child's stderr, capped at `limit` bytes. When it is longer, keep the
+    beginning and the end: diagnostics such as a sanitizer report put the
+    error on the first line and the summary near the last."""
+    handle.seek(0, os.SEEK_END)
+    size = handle.tell()
+    handle.seek(0)
+    if size <= limit:
+        return handle.read().decode("utf-8", "replace")
+    head = limit // 3
+    first = handle.read(head)
+    handle.seek(size - (limit - head))
+    last = handle.read()
+    omitted = size - limit
+    return (
+        first.decode("utf-8", "replace")
+        + f"\n[... {omitted} bytes of stderr omitted ...]\n"
+        + last.decode("utf-8", "replace")
+    )
 
 
 def _kill_group(pid: int) -> None:

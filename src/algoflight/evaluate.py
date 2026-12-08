@@ -34,7 +34,13 @@ _NUMBER = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
 _SCORE_LABEL = re.compile(
     r"score\s*[=:]\s*([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)", re.IGNORECASE
 )
-_SANITIZER = re.compile(r"(ERROR: \w+Sanitizer: [^\n]*|[^\n]*runtime error: [^\n]*)")
+# The SUMMARY line is the most useful one (error kind plus location); fall back
+# to the ERROR line, then to a UBSan "runtime error" line.
+_SANITIZER_PATTERNS = (
+    re.compile(r"SUMMARY: (\w+Sanitizer: [^\n]*)"),
+    re.compile(r"ERROR: (\w+Sanitizer: [^\n]*)"),
+    re.compile(r"([^\n]*runtime error: [^\n]*)"),
+)
 
 
 @dataclass
@@ -219,9 +225,10 @@ def _first_line(text: str, limit: int = 200) -> str:
 
 
 def failure_detail(result: ExecResult) -> str:
-    found = _SANITIZER.search(result.stderr)
-    if found:
-        return f"{result.describe()}: {found.group(1).strip()[:200]}"
+    for pattern in _SANITIZER_PATTERNS:
+        found = pattern.search(result.stderr)
+        if found:
+            return f"{result.describe()}: {found.group(1).strip()[:200]}"
     tail = _first_line("\n".join(reversed(result.stderr.splitlines())))
     return f"{result.describe()}" + (f": {tail}" if tail else "")
 

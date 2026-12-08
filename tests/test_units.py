@@ -6,8 +6,9 @@ from algoflight.build import parse_depfile
 from algoflight.compare import compare_records, eval_differences
 from algoflight.config import ConfigError, parse_seeds
 from algoflight.context import estimate_tokens, parse_frontmatter
-from algoflight.evaluate import fill_generator_args, parse_score, tokens_equal
+from algoflight.evaluate import failure_detail, fill_generator_args, parse_score, tokens_equal
 from algoflight.profile import parse_perf_script, parse_sample_output, tidy, to_tree, top_functions
+from algoflight.runner import ExecResult, execute
 from algoflight.shrink import shrink_input
 
 
@@ -199,3 +200,43 @@ def test_frontmatter_and_token_estimate():
     meta = parse_frontmatter("---\nname: demo-skill\ndescription: Does a thing.\n  Use when needed.\n---\nbody\n")
     assert meta == {"name": "demo-skill", "description": "Does a thing. Use when needed."}
     assert estimate_tokens("abcd" * 10) == 10
+
+
+# failure details
+
+
+def _crash(stderr: str) -> ExecResult:
+    return ExecResult("nonzero", 1, None, 0.01, 0.01, 1000, stderr)
+
+
+def test_failure_detail_prefers_the_sanitizer_summary():
+    gcc_style = (
+        "==3261==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x602 at pc 0x55\n"
+        "READ of size 8 at 0x602 thread T0\n    #0 0x55 in main oob.cpp:1\n"
+        "SUMMARY: AddressSanitizer: heap-buffer-overflow oob.cpp:1 in main\n"
+        "Shadow bytes around the buggy address:\n" + "  0x0c04: fa fa fd fd\n" * 40 + "==3261==ABORTING\n"
+    )
+    assert failure_detail(_crash(gcc_style)) == (
+        "exit code 1: AddressSanitizer: heap-buffer-overflow oob.cpp:1 in main"
+    )
+    no_summary = "==1==ERROR: AddressSanitizer: stack-overflow on address 0x7f\n==1==ABORTING\n"
+    assert "AddressSanitizer: stack-overflow" in failure_detail(_crash(no_summary))
+    ubsan = "x.cpp:3:9: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented\n"
+    assert "runtime error: signed integer overflow" in failure_detail(_crash(ubsan))
+    assert failure_detail(_crash("something else\nlast line\n")) == "exit code 1: last line"
+    assert failure_detail(_crash("")) == "exit code 1"
+
+
+def test_long_stderr_keeps_its_first_and_last_lines():
+    script = (
+        "import sys\n"
+        "sys.stderr.write('FIRST LINE: the actual error\\n')\n"
+        "sys.stderr.write('filler line of noise\\n' * 2000)\n"
+        "sys.stderr.write('LAST LINE: aborting\\n')\n"
+        "sys.exit(3)\n"
+    )
+    result = execute(["python3", "-c", script], timeout=30)
+    assert result.status == "nonzero" and result.returncode == 3
+    assert result.stderr.startswith("FIRST LINE: the actual error")
+    assert result.stderr.rstrip().endswith("LAST LINE: aborting")
+    assert "bytes of stderr omitted" in result.stderr and len(result.stderr) < 4200
