@@ -1,0 +1,56 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "algoflight"
+version = "0.1.0"
+description = "The open-source algorithm engineering lab for humans and AI agents. Stress-test, benchmark, profile and reproduce every improvement."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "AlgoFlight contributors" }]
+keywords = [
+  "algorithms", "benchmark", "stress-testing", "competitive-programming",
+  "optimization", "heuristics", "profiling", "reproducibility", "mcp",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Testing",
+  "Topic :: System :: Benchmark",
+]
+# The core is standard-library only, on purpose: `uvx algoflight` must work
+# on a contest laptop with no network and no build toolchain for wheels.
+dependencies = []
+
+[project.scripts]
+algoflight = "algoflight.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/algoflight"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"examples" = "algoflight/_examples"
+"skills" = "algoflight/_skills"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]
