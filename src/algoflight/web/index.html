@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlgoFlight</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<script>
+  // Set the theme before first paint: a stored choice wins, else the OS setting.
+  (function () {
+    var stored = null;
+    try { stored = localStorage.getItem("algoflight-theme"); } catch (e) {}
+    var light = stored ? stored === "light" : window.matchMedia("(prefers-color-scheme: light)").matches;
+    document.documentElement.dataset.theme = light ? "light" : "dark";
+  })();
+</script>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="#/overview">
+      <img src="logo.svg" width="22" height="22" alt="">
+      <span>AlgoFlight</span>
+    </a>
+    <div class="project" id="project-name">&nbsp;</div>
+    <nav id="nav" aria-label="Pages"></nav>
+    <div class="side-foot">
+      <div id="integrity" class="foot-line"></div>
+      <div id="policy" class="foot-line"></div>
+      <button id="theme" class="ghost" type="button">Light theme</button>
+      <div class="foot-line faint">read-only · 127.0.0.1</div>
+    </div>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div id="tip" class="tip" role="status" hidden></div>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

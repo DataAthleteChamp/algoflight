@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlgoFlight capsule</title>
+<style>
+/*__CSS__*/
+body { padding: 28px 20px 48px; }
+.capsule { max-width: 940px; margin: 0 auto; }
+.mast { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.mast .name { font-weight: 600; font-size: 14px; } .mast .tag { color: var(--muted); font-size: 12px; margin-left: auto; font-family: var(--mono); }
+.hyp { font-size: 15px; margin: 6px 0 16px; }
+.foot { color: var(--faint); font-size: 11.5px; margin-top: 18px; }
+.notes { margin: 0; padding-left: 18px; color: var(--muted); font-size: 12px; }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) { color-scheme: light; --bg:#f6f6f7; --surface:#fff; --raised:#fff; --border:rgba(12,14,16,.10); --border-strong:rgba(12,14,16,.22); --text:#17191c; --muted:#5d636b; --faint:#8a9099; --accent:#1f9460; --accent-ink:#147a4d; --accent-wash:rgba(31,148,96,.10); --warm:#d8502f; --warm-ink:#b63f22; --warm-wash:rgba(216,80,47,.10); --hold-ink:#8a6a00; --grid:#ececee; --axis:#c6c9ce; --neutral:#a0a6ae; } }
+@media print { body { background: #fff; } .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="capsule" id="root"></div>
+<div id="tip" class="tip" hidden></div>
+<script>
+/*__CHARTS__*/
+</script>
+<script>
+const DATA = /*__DATA__*/null;
+(() => {
+  const { fmt, html: el } = AF;
+  const root = document.getElementById("root");
+  const c = DATA.candidate, b = DATA.baseline, cmp = DATA.comparison;
+  const better = DATA.objective === "maximize" ? 1 : -1;
+  const tone = (v) => (v == null || v === 0 ? "" : v * better > 0 ? "good" : "bad");
+  document.title = `${DATA.project} · ${c.id} · AlgoFlight capsule`;
+
+  const mast = el("div", "mast", null, root);
+  mast.insertAdjacentHTML("afterbegin", '<svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#141619"/><path d="M6 23.5 12.5 17l4 3L25 9.5" fill="none" stroke="#2bb07a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="9.5" r="2.6" fill="#2bb07a"/></svg>');
+  el("span", "name", "AlgoFlight capsule", mast);
+  el("span", "tag", `${DATA.project} · ${c.id}`, mast);
+
+  el("h1", null, b ? `${c.id} against ${b.id}` : c.id, root);
+  el("p", "hyp", c.hypothesis || `target ${c.target}`, root);
+
+  const top = el("section", "card", null, root);
+  const verdict = el("div", "verdict", null, top);
+  if (cmp) {
+    el("span", "word " + ({ improved: "good", regressed: "bad" }[cmp.verdict] || "holdc"), cmp.verdict, verdict);
+    el("span", null, cmp.summary, verdict);
+  } else {
+    el("span", "word", "first measurement", verdict);
+    el("span", null, "no baseline to compare against", verdict);
+  }
+  const decided = el("p", "faint", `Decision: ${DATA.status}${DATA.reason ? " (" + DATA.reason + ")" : ""}`, top);
+  decided.style.margin = "8px 0 0";
+
+  const kpis = el("div", "grid kpis", null, root);
+  const kpi = (label, value, note, cls) => { const n = el("div", "card kpi", null, kpis); el("div", "label", label, n); el("div", "value " + (cls || ""), value, n); el("div", "note", note, n); };
+  if (cmp && cmp.mean_change != null) {
+    kpi("Mean score change", fmt.pct(cmp.mean_change), `${fmt.num(cmp.mean_a)} → ${fmt.num(cmp.mean_b)}`, tone(cmp.mean_change));
+    kpi("95% interval", cmp.ci ? `${fmt.pct(cmp.ci[0], 1)} … ${fmt.pct(cmp.ci[1], 1)}` : "–", "paired bootstrap over cases");
+    kpi("Significance", cmp.p_wilcoxon < 0.0001 ? "p < 0.0001" : "p = " + cmp.p_wilcoxon.toFixed(4), "Wilcoxon signed-rank");
+    kpi("Cases", `${cmp.wins} · ${cmp.losses} · ${cmp.ties}`, "better · worse · same");
+  } else {
+    if (c.score_mean != null) kpi("Mean score", fmt.num(c.score_mean), DATA.objective);
+    kpi("Cases passed", `${c.passed}/${c.cases}`, "correctness");
+    kpi("Median case", fmt.secs(c.wall_median), "wall clock");
+    kpi("Peak memory", fmt.mem(c.rss_max_kb), "resident set");
+  }
+
+  if (cmp && cmp.pairs.some((p) => p.change != null)) {
+    const card = el("section", "card", null, root);
+    el("h2", null, "Score change per case, best to worst", card);
+    const pairs = cmp.pairs.filter((p) => p.change != null).sort((p, q) => (q.change - p.change) * better);
+    AF.diverging(el("div", null, null, card), {
+      better, caption: `${pairs.length} cases, sorted`, label: "Relative score change per case",
+      items: pairs.map((p) => ({ label: `case ${p.case}`, value: p.change, rows: [
+        { name: b.id, value: fmt.num(p.a) }, { name: c.id, value: fmt.num(p.b) }, { name: "change", value: fmt.pct(p.change) }] })),
+    });
+  }
+
+  const meas = el("section", "card", null, root);
+  el("h2", null, "Measurements", meas);
+  const table = el("table", null, null, meas);
+  const head = el("tr", null, null, el("thead", null, null, table));
+  el("th", null, "", head);
+  if (b) el("th", "num", `${b.id} · baseline`, head);
+  el("th", "num", `${c.id} · candidate`, head);
+  const body = el("tbody", null, null, table);
+  const row = (label, f) => { const tr = el("tr", null, null, body); el("td", null, label, tr); if (b) el("td", "num", f(b), tr); el("td", "num", f(c), tr); };
+  row("Target", (s) => s.target);
+  row("Cases passed", (s) => `${s.passed}/${s.cases}`);
+  if (c.score_mean != null) row(`Mean score (${DATA.objective})`, (s) => fmt.num(s.score_mean));
+  row("Median case time", (s) => fmt.secs(s.wall_median));
+  row("95th percentile", (s) => fmt.secs(s.wall_p95));
+  row("Slowest case", (s) => fmt.secs(s.wall_max));
+  row("Mean CPU time", (s) => fmt.secs(s.cpu_mean));
+  row("Peak memory", (s) => fmt.mem(s.rss_max_kb));
+  row("Source", (s) => s.source_hash + (s.commit ? ` · ${s.commit}${s.dirty ? "*" : ""}` : ""));
+
+  const two = el("div", "grid two", null, root);
+  two.style.marginTop = "12px";
+  const gates = el("section", "card", null, two);
+  el("h2", null, "Quality gates", gates);
+  if (DATA.gates) {
+    const list = el("ul", "checks", null, gates);
+    for (const check of DATA.gates.checks) {
+      const li = el("li", null, null, list);
+      const mark = { pass: ["✓", "good"], fail: ["✗", "bad"], hold: ["•", "holdc"], skip: ["–", "faint"] }[check.status];
+      el("span", mark[1], mark[0], li); el("span", "name", check.name, li); el("span", null, check.detail, li);
+    }
+  }
+  if (DATA.holdout) el("p", "faint", `Locked holdout: ${DATA.holdout.passed}/${DATA.holdout.cases} passed${DATA.holdout.score_mean != null ? ", mean " + fmt.num(DATA.holdout.score_mean) : ""}.`, gates).style.margin = "10px 0 0";
+  el("h2", null, "Reproduce", gates).style.marginTop = "16px";
+  el("pre", "block", DATA.reproduce.join("\n"), gates);
+
+  const env = el("section", "card", null, two);
+  el("h2", null, "Environment", env);
+  const kv = el("dl", "kv", null, env);
+  const pair = (k, v) => { if (v == null || v === "") return; el("dt", null, k, kv); el("dd", "mono", String(v), kv); };
+  const e = DATA.environment, m = e.machine || {};
+  pair("compiler", e.compiler); pair("flags", (e.flags || []).join(" "));
+  pair("machine", `${m.cpu} · ${m.cores} cores`); pair("system", `${m.os} ${m.os_release} ${m.arch}`);
+  pair("judge", `${e.judge_mode} · limit ${e.time_limit} s`); pair("evaluation", e.evaluation);
+  pair("parallel", `${e.parallel_cases} case(s) at a time`);
+  pair("tokens", DATA.usage ? `${DATA.usage.input_tokens ?? "?"} in · ${DATA.usage.output_tokens ?? "?"} out (${DATA.usage.source})` : "not reported");
+
+  if (DATA.source_diff && DATA.source_diff.text) {
+    const diff = el("section", "card", null, root);
+    el("h2", null, `Source diff against ${DATA.source_diff.against}`, diff);
+    const pre = el("pre", "block diff", null, diff);
+    pre.style.maxHeight = "none";
+    for (const line of DATA.source_diff.text.split("\n")) el("span", line.startsWith("@@") ? "hunk" : line.startsWith("+") ? "add" : line.startsWith("-") ? "del" : null, line + "\n", pre);
+  }
+
+  const method = el("section", "card", null, root);
+  el("h2", null, "How this was measured", method);
+  const notes = el("ul", "notes", null, method);
+  for (const note of DATA.methodology) el("li", null, note, notes);
+  el("p", "foot", `Measured with AlgoFlight ${DATA.algoflight} · ${DATA.generated} · numbers come from the evaluator, none are estimated · ${DATA.schema}`, root);
+})();
+</script>
+</body>
+</html>
