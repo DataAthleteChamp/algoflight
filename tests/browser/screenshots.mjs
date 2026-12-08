@@ -9,7 +9,9 @@ const prefix = process.argv[4] || "";
 const only = process.argv[5] ? process.argv[5].split(",") : PAGES;
 mkdirSync(out, { recursive: true });
 
-for (const theme of ["dark", "light"]) {
+// dark by default; pass a sixth argument "dark,light" to capture both themes
+const themes = (process.argv[6] || "dark").split(",");
+for (const theme of themes) {
   const { browser, page, errors } = await open(base, { theme });
   for (const name of only) {
     await page.goto(`${base}#/${name}`);
