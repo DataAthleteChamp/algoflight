@@ -1,0 +1,24 @@
+[project]
+name = "window-sum"
+solution = "main"
+
+[targets]
+main = "main.cpp"
+naive = "naive.cpp"
+buggy = "buggy.cpp"
+gen = "gen.cpp"
+validator = "validator.cpp"
+
+[cases]
+files = "tests/**/*.in"          # samples, and regression tests promoted from the vault
+generator = "gen"
+generator_args = ["{seed}", "{size}"]
+seeds = "1-30"
+
+[judge]
+reference = "naive"              # no answer file? the reference solution provides it
+validator = "validator"          # lets the shrinker cut inputs without breaking the format
+time_limit = 2.0
+
+[compliance]
+ai_assistance = "unspecified"    # allowed | forbidden | unspecified

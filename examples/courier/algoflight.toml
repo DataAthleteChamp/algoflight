@@ -1,0 +1,28 @@
+[project]
+name = "courier"
+objective = "minimize"
+solution = "v1"
+
+[targets]
+v1 = "v1_nearest.cpp"
+v2 = "v2_two_opt.cpp"
+v3 = "v3_or_opt.cpp"
+v4 = "v4_strip_start.cpp"
+gen = "gen.cpp"
+scorer = "scorer.cpp"
+
+[cases]
+generator = "gen"
+seeds = "1-40"                   # development cases: tune against these
+holdout_seeds = "1001-1020"      # locked: consulted only when a candidate is about to be promoted
+
+[judge]
+scorer = "scorer"
+time_limit = 2.0
+
+[gates]
+min_improvement = 0.002          # a new champion must be at least 0.2 % better
+alpha = 0.05
+
+[compliance]
+ai_assistance = "unspecified"    # allowed | forbidden | unspecified
