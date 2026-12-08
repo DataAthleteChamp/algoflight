@@ -15,10 +15,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Linux only. macOS is the development platform and is tested there by hand.
+        # A hosted macOS job has never started for this repository: it stayed queued
+        # for ten minutes or more on every attempt, private and public. If macOS
+        # runners become available, add: - { os: macos-latest, python: "3.13" }
         include:
           - { os: ubuntu-latest, python: "3.11" }
           - { os: ubuntu-latest, python: "3.13" }
-          - { os: macos-latest, python: "3.13" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

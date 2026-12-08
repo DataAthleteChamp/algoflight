@@ -15,6 +15,8 @@ enabled, as SECURITY.md promises.
 
 - [ ] Trademark search for "AlgoFlight" (package registries and GitHub were clear on
       2026-12-08; trademarks were not checked). Do this before a tagged release or PyPI upload.
+- [ ] macOS in CI: hosted macOS jobs never left the queue (see the note in
+      `.github/workflows/ci.yml`). Check the account's Actions settings and usage limits.
 - [ ] Decide the dashboard stack question (D3 in `research/DESIGN_DECISIONS.md`).
 - [ ] Re-run `algoflight demo` and refresh numbers and images before posting anything
       (`docs/development.md` has the commands).
