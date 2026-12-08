@@ -1,0 +1,13 @@
+{
+  "name": "algoflight-browser-tests",
+  "private": true,
+  "type": "module",
+  "description": "Browser smoke test and screenshot capture for the AlgoFlight dashboard. Uses the system Chrome through playwright-core (no browser download).",
+  "scripts": {
+    "smoke": "node smoke.mjs",
+    "screenshots": "node screenshots.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}
