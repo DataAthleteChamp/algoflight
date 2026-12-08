@@ -43,7 +43,7 @@ algoflight doctor        # checks compiler, sanitizers, profiler, timing noise
 algoflight demo
 ```
 
-No API key, about a minute. It copies two small original problems into `./algoflight-demo`
+No API key, well under a minute on a recent laptop (33 s on the development machine). It copies two small original problems into `./algoflight-demo`
 and runs the real workflow on them, printing each command so you can retype it:
 
 1. finds a planted boundary bug by differential testing and shrinks the failing input
@@ -64,11 +64,17 @@ $ algoflight stress buggy --seeds 1000
   ✗ WA after 5 inputs   wrong-answer: token 1: got '2', expected '1'
     shrunk 11 → 8 bytes   (generator size, delta debugging; 35 trial runs)
 
-  input            expected     actual
-    2 1              1            2
+  input
+    2 1
     1 1
 
-  kept as cx-001 in the vault
+  expected
+    1
+
+  actual
+    2
+
+  kept as cx-001 in the vault   .algoflight/vault/cx-001/input.txt
 ```
 
 Random inputs against a slow reference, small sizes first, sanitizers on request
@@ -198,8 +204,9 @@ Why it is built this way, and what it learned from existing tools and papers:
 
 Version 0.1, alpha. What is true today:
 
-- Tested on macOS (Apple Silicon). Linux is supported by design and runs in CI, but the
-  `perf` profiling path has only been tested against recorded output, not a live run.
+- Developed and tested on macOS (Apple Silicon) only so far. Linux is supported by design
+  and a CI workflow for it is included, but it has not run yet; the `perf` profiling path
+  has only been tested against sample output, not a live run.
 - Isolation is **not** a sandbox: candidates get a scrubbed environment, a scratch
   directory and a time limit. Do not run code you do not trust. Container execution is planned.
 - The memory limit is checked after the run, not enforced during it.

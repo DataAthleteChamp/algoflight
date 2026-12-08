@@ -1,0 +1,37 @@
+name: Bug report
+description: Something AlgoFlight did wrong, or a verdict you believe is incorrect
+labels: [bug]
+body:
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and output
+      description: The exact command, and what it printed. Use --json if the output is long.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected instead
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `algoflight doctor --json`
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Smallest project that shows it
+      description: algoflight.toml and source files, or a link. Do not include material from an ongoing contest.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: This report contains no problem statements, tests or solutions from an ongoing contest.
+          required: true

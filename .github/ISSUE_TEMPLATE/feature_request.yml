@@ -1,0 +1,25 @@
+name: Feature request
+description: A capability you need, described as the problem it solves
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to find out or do, and where does AlgoFlight stop helping?
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What you do today instead
+  - type: textarea
+    id: idea
+    attributes:
+      label: A possible shape for it
+      description: A command line you wish existed is the most useful answer.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How we would know it works
+      description: A test, a measurement, or an example where the result is known.
