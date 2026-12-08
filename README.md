@@ -20,9 +20,30 @@ prove its claims.
 
 ![The AlgoFlight dashboard: champion, score trajectory and experiment history](assets/screenshots/overview.png)
 
-<sub>Real screenshot of `algoflight dashboard` after `algoflight demo`. More in
-[`assets/screenshots/`](assets/screenshots), and a short walkthrough in
-[`assets/demo.gif`](assets/demo.gif).</sub>
+<sub>Real screenshot of `algoflight dashboard` after `algoflight demo`. Nothing here is a mock-up.</sub>
+
+<details>
+<summary><b>More screenshots</b>: experiments, compare, counterexamples, performance, a shareable capsule</summary>
+
+<br>
+
+| Every experiment, with its gates and provenance | Two experiments, case by case |
+|---|---|
+| ![Experiments page](assets/screenshots/experiments.png) | ![Compare page](assets/screenshots/compare.png) |
+
+| The counterexample vault | Where the time goes |
+|---|---|
+| ![Counterexamples page](assets/screenshots/counterexamples.png) | ![Performance page](assets/screenshots/performance.png) |
+
+| A capsule: one experiment as a single shareable file | Light theme |
+|---|---|
+| ![Experiment capsule](assets/screenshots/capsule.png) | ![Overview in the light theme](assets/screenshots/overview-light.png) |
+
+A short recorded walkthrough of the dashboard:
+
+![Dashboard walkthrough](assets/demo.gif)
+
+</details>
 
 ## Install
 

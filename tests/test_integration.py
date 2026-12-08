@@ -233,3 +233,19 @@ def test_init_and_doctor(capsys, tmp_path):
     assert checks["targets"]["status"] == "fail" and "main.cpp" in checks["targets"]["detail"]
     (tmp_path / "fresh/main.cpp").write_text("int main(){}\n")
     assert all(c["status"] != "fail" for c in run(capsys, tmp_path / "fresh", "doctor")["checks"])
+
+
+def test_helpful_errors(capsys, tmp_path):
+    assert cli.main(["tset"]) == 2
+    assert "Did you mean `algoflight test`?" in capsys.readouterr().err
+    assert cli.main(["compare", "-C", str(tmp_path)]) == 2
+    assert "algoflight experiment evaluate" in capsys.readouterr().err
+    (tmp_path / "algoflight.toml").write_text("[gates]\nmin_improvment = 0.1\n")
+    assert cli.main(["test", "-C", str(tmp_path)]) == 2
+    assert "unknown [gates] key(s): min_improvment" in capsys.readouterr().err
+    (tmp_path / "algoflight.toml").write_text('[targets]\nmain = "main.cpp"\n[cases]\nfiles = "*.in"\n')
+    (tmp_path / "main.cpp").write_text("int main(){ return x; }\n")
+    (tmp_path / "a.in").write_text("1\n")
+    assert cli.main(["test", "-C", str(tmp_path)]) == 2
+    err = capsys.readouterr().err
+    assert "compilation failed" in err and "main.cpp:1" in err  # the compiler's own message is shown

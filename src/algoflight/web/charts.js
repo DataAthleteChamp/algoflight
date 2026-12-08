@@ -108,7 +108,7 @@ const AF = (() => {
 
   /* Line chart over an ordered set of labels.
      cfg: { labels, series: [{name, values, color, step, width}], markers: [{i, value, color, hollow}],
-            legend, height, yFormat, endLabel, tooltip(i) -> {title, rows}, label } */
+            legend, height, yFormat, yDomain: [lo, hi], endLabel, tooltip(i) -> {title, rows}, label } */
   function line(container, cfg) {
     container.replaceChildren();
     legend(container, cfg.legend);
@@ -122,8 +122,12 @@ const AF = (() => {
     for (const m of cfg.markers || []) all.push(m.value);
     if (!all.length) return;
     let lo = Math.min(...all), hi = Math.max(...all);
-    const padding = (hi - lo || Math.abs(hi) || 1) * 0.08;
-    lo -= padding; hi += padding;
+    if (cfg.yDomain) {
+      [lo, hi] = cfg.yDomain;  // a fixed scale, e.g. 0..100 for a share
+    } else {
+      const padding = (hi - lo || Math.abs(hi) || 1) * 0.08;
+      lo -= padding; hi += padding;
+    }
     const y = yAxis(f, lo, hi, cfg.yFormat || fmt.axis);
     const x = (i) => (n === 1 ? (f.left + f.right) / 2 : f.left + (i / (n - 1)) * (f.right - f.left - 8) + 4);
     svg("line", { x1: f.left, x2: f.right, y1: f.bottom, y2: f.bottom, stroke: token("--axis"), "stroke-width": 1 }, f.root);

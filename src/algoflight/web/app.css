@@ -33,7 +33,7 @@ a { color: inherit; }
 .brand { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 14px; letter-spacing: -.01em; text-decoration: none; padding: 2px 8px; }
 .project { color: var(--muted); font-family: var(--mono); font-size: 12px; padding: 0 8px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 nav { display: flex; flex-direction: column; gap: 1px; }
-nav a { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border-radius: 5px; text-decoration: none; color: var(--muted); }
+nav a { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 5px; text-decoration: none; color: var(--muted); }
 nav a:hover { color: var(--text); background: var(--raised); }
 nav a[aria-current="page"] { color: var(--text); background: var(--raised); box-shadow: inset 2px 0 0 var(--accent); }
 nav a .count { font-family: var(--mono); font-size: 11px; color: var(--faint); }
@@ -48,7 +48,7 @@ main:focus { outline: none; }
 h1 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
 .sub { color: var(--muted); margin: 2px 0 18px; }
 h2 { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 10px; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 14px 16px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 14px 16px; min-width: 0; overflow-x: auto; }
 .card + .card, .grid + .card, .card + .grid, .grid + .grid { margin-top: 12px; }
 .grid { display: grid; gap: 12px; }
 .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }

@@ -149,11 +149,15 @@ class Store:
                     "by": entry.get("by"),
                     "t": entry.get("t"),
                 }
+                # The champion is the most recently promoted experiment that is
+                # still accepted: rejecting a champion hands the title back.
+                if run_id in state["lineage"]:
+                    state["lineage"].remove(run_id)
                 if kind == "promoted" and run_id in existing:
-                    state["champion"] = run_id
                     state["lineage"].append(run_id)
             elif kind == "hypothesis":
                 state["next"] = entry.get("text") or None
+        state["champion"] = state["lineage"][-1] if state["lineage"] else None
         return state
 
     def champion(self) -> str | None:
@@ -177,7 +181,7 @@ class Store:
         """`exp-012`, `12`, `last`, `last~2`, `champion`, `best`, or a tag."""
         ids = self.run_ids()
         if not ids:
-            raise StoreError("no experiments recorded yet (start with `algoflight run`)")
+            raise StoreError("no experiments recorded yet (start with `algoflight experiment evaluate`)")
         ref = ref.strip()
         match = re.fullmatch(r"(?:last|@)(?:~(\d+))?", ref)
         if match:

@@ -15,11 +15,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS minutes cost more on private repositories: one macOS job is enough
+        # Linux only for now. macOS is the development platform and is tested
+        # there; a hosted macOS job sat in the queue without ever starting while
+        # this repository was private. Add `{ os: macos-latest, python: "3.13" }`
+        # back once the repository is public.
         include:
           - { os: ubuntu-latest, python: "3.11" }
           - { os: ubuntu-latest, python: "3.13" }
-          - { os: macos-latest, python: "3.13" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

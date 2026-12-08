@@ -514,8 +514,27 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _unknown_command(parser: argparse.ArgumentParser, argv: list[str]) -> str | None:
+    """A friendlier message than argparse's for a mistyped command name."""
+    import difflib
+
+    if not argv or argv[0].startswith("-"):
+        return None
+    choices = next(a for a in parser._actions if isinstance(a, argparse._SubParsersAction)).choices
+    if argv[0] in choices:
+        return None
+    close = difflib.get_close_matches(argv[0], list(choices), n=1, cutoff=0.5)
+    hint = f" Did you mean `algoflight {close[0]}`?" if close else ""
+    return f"unknown command '{argv[0]}'.{hint} Run `algoflight --help` for the list."
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
+    argv = sys.argv[1:] if argv is None else list(argv)
+    problem = _unknown_command(parser, argv)
+    if problem:
+        print(ui.style("error: ", "red", "bold") + problem, file=sys.stderr)
+        return 2
     args = parser.parse_args(argv)
     if not getattr(args, "handler", None):
         parser.print_help()

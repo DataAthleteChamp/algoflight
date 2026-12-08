@@ -80,7 +80,7 @@
     else kpi("Counterexamples", String(state.vault.length), "kept in the vault");
 
     const row = el("div", "grid two", null, main);
-    const chartCard = card(row, scored() ? "Score trajectory" : "Slowest case per experiment");
+    const chartCard = card(row, scored() ? "Score trajectory" : "Cases passed per experiment");
     trajectory(el("div", null, null, chartCard));
     const side = card(row, "Next hypothesis");
     el("p", null, state.next || "None recorded.", side).style.margin = "0 0 12px";
@@ -95,8 +95,11 @@
 
   function trajectory(container) {
     const xs = state.experiments;
+    // Score projects plot the mean score. Pass/fail projects plot the share of
+    // cases passed, on a fixed 0..100% scale so a small wobble cannot look big.
     const useScore = scored() && xs.some((e) => e.score_mean != null);
-    const value = (e) => (useScore ? e.score_mean : e.wall_max);
+    const value = (e) => (useScore ? e.score_mean : e.cases ? (100 * (e.cases - e.failed)) / e.cases : null);
+    const show = (e) => (useScore ? fmt.num(e.score_mean) : `${e.cases - e.failed}/${e.cases}`);
     const shown = xs.filter((e) => value(e) != null);
     if (!shown.length) { empty(container, "Nothing to plot yet."); return; }
     const accent = css("--accent"), neutral = css("--neutral");
@@ -104,7 +107,7 @@
     const champLine = shown.map((e) => { if (e.status === "accepted") held = value(e); return held; });
     const champion = shown.findIndex((e) => e.champion);
     AF.line(container, {
-      label: "Champion value by experiment",
+      label: useScore ? "Champion score by experiment" : "Share of cases passed by experiment",
       height: 300,
       labels: shown.map((e) => e.id.replace("exp-", "")),
       series: [{ name: "champion", values: champLine, color: accent, step: true }],
@@ -114,12 +117,13 @@
         { name: "accepted", color: accent, kind: "dot" },
         { name: "rejected or undecided", color: neutral, kind: "ring" },
       ],
-      yFormat: useScore ? fmt.axis : (v) => fmt.secs(v),
-      endLabel: champion >= 0 ? { i: champion, value: value(shown[champion]), text: `${shown[champion].id} · ${useScore ? fmt.num(value(shown[champion])) : fmt.secs(value(shown[champion]))}` } : null,
+      yFormat: useScore ? fmt.axis : (v) => v.toFixed(0) + "%",
+      yDomain: useScore ? null : [-6, 106],
+      endLabel: champion >= 0 ? { i: champion, value: value(shown[champion]), text: `${shown[champion].id} · ${show(shown[champion])}` } : null,
       tooltip: (i) => ({
         title: `${shown[i].id} · ${shown[i].status}`,
         rows: [
-          { name: useScore ? "mean score" : "slowest case", value: useScore ? fmt.num(value(shown[i])) : fmt.secs(value(shown[i])), color: shown[i].status === "accepted" ? accent : neutral },
+          { name: useScore ? "mean score" : "cases passed", value: show(shown[i]), color: shown[i].status === "accepted" ? accent : neutral },
           ...(shown[i].change_vs_parent != null ? [{ name: "vs parent", value: fmt.pct(shown[i].change_vs_parent) }] : []),
           { name: "target", value: shown[i].target || "" },
         ],

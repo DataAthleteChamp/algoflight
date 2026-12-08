@@ -295,8 +295,10 @@ def judge_case(
         record["detail"] = detail or None
         return record
 
-    if result.status == "timeout" or (result.ok and result.wall_s > judge.time_limit):
-        return fail("TLE", f"{result.wall_s:.2f}s > {judge.time_limit:g}s limit")
+    if result.status == "timeout":
+        return fail("TLE", f"still running at {result.wall_s:.2f}s, limit {judge.time_limit:g}s: stopped")
+    if result.ok and result.wall_s > judge.time_limit:
+        return fail("TLE", f"finished in {result.wall_s:.2f}s, limit {judge.time_limit:g}s")
     if not result.ok:
         return fail("RE", failure_detail(result))
     if judge.memory_limit_kb and result.rss_kb > judge.memory_limit_kb:

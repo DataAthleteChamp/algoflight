@@ -3,15 +3,15 @@
 ## Where things stand
 
 The repository exists and is **private**: https://github.com/DataAthleteChamp/algoflight (created 2026-12-08, `main` pushed).
-CI runs there on Linux and macOS.
+CI runs there on Linux (the hosted macOS job never left the queue while private; see the
+note in `.github/workflows/ci.yml`).
 
 ## Checklist before making it public (owner)
 
 - [ ] Contest rules: no ongoing contest you are in restricts publishing tooling like this.
-- [ ] Employer policy: open-source contribution and IP assignment checked.
 - [ ] Name: trademark search for "AlgoFlight" done (package registries and GitHub were
       clear on 2026-12-08; trademarks were not checked).
-- [ ] CI is green on `main` (Linux and macOS).
+- [ ] CI is green on `main` (Linux), and the macOS job is added back once public.
 - [ ] Enable private vulnerability reporting: repository Settings → Code security.
       SECURITY.md points reporters there.
 - [ ] Decide the dashboard stack question (D3 in `research/DESIGN_DECISIONS.md`).

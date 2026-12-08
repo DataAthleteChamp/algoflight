@@ -157,7 +157,7 @@ def stress(
                 failure["verdict"],
             )
             tests += found["tests"]
-            if found["case"] is not None and len(found["data"]) < len(data):
+            if found["case"] is not None and simpler(found["data"], data):
                 data = found["data"]
                 seed, size = found["seed"], found["size"]
                 failure = {**failure, **found["record"], "seed": seed, "size": size}
@@ -167,7 +167,7 @@ def stress(
             remaining = max(1.0, deadline - time.monotonic())
             smaller, stats = shrink_input(data, still_fails, time_budget=remaining)
             tests += stats["tests"]
-            if smaller != data and len(smaller) <= len(data):
+            if simpler(smaller, data):
                 data = smaller
                 methods.append("delta debugging")
 
@@ -199,15 +199,24 @@ def _with_answers(judge: Judge, answers: Path) -> Judge:
     return judge
 
 
+def simpler(a: bytes, b: bytes) -> bool:
+    """Shortlex order: shorter is simpler; at equal length, the one that sorts
+    first (so `7` beats `9`). The usual order for comparing counterexamples."""
+    return (len(a), a) < (len(b), b)
+
+
 def _descend_sizes(project, gen, template, failing_size, scratch, deadline, judge_fn, verdict) -> dict:
-    """Look for a failure at a smaller generator size than the one that failed."""
+    """Look for a failure at a smaller generator size than the one that failed.
+    At the smallest size that fails at all, every seed is tried and the
+    simplest failing input wins."""
     tests = 0
+    best: dict | None = None
     for size in SIZE_LADDER:
-        if size >= failing_size:
+        if size >= failing_size or best is not None:
             break
         for seed in range(1, SEEDS_PER_SIZE + 1):
             if time.monotonic() >= deadline:
-                return {"case": None, "tests": tests}
+                break
             path = scratch / f"d{size}-{seed}.in"
             try:
                 _generate(project, gen, template, seed, size, path)
@@ -216,11 +225,11 @@ def _descend_sizes(project, gen, template, failing_size, scratch, deadline, judg
             case = Case(id=f"d{size}-{seed}", input=path, seed=seed, size=size)
             record = judge_fn(case)
             tests += 1
-            if record["verdict"] == verdict:
-                return {"case": case, "data": path.read_bytes(), "seed": seed, "size": size,
-                        "record": record, "tests": tests}
+            data = path.read_bytes()
+            if record["verdict"] == verdict and (best is None or simpler(data, best["data"])):
+                best = {"case": case, "data": data, "seed": seed, "size": size, "record": record}
             path.unlink(missing_ok=True)
-    return {"case": None, "tests": tests}
+    return {**(best or {"case": None}), "tests": tests}
 
 
 def _public(record: dict) -> dict:
