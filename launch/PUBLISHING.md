@@ -8,7 +8,8 @@ none of the launch drafts in this directory have been posted.
 
 Checked before the switch: the whole history was scanned for local paths, names, e-mail
 addresses and tokens (none found); commits carry only the owner's GitHub no-reply identity;
-tests and the demo pass on macOS and on Linux in CI.
+tests and the demo pass on macOS and on Linux in CI. Private vulnerability reporting is
+enabled, as SECURITY.md promises.
 
 ## Still open (owner)
 
