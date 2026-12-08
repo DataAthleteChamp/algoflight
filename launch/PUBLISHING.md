@@ -1,38 +1,29 @@
-# Before anything goes public
+# Publishing status
 
 ## Where things stand
 
-The repository exists and is **private**: https://github.com/DataAthleteChamp/algoflight (created 2026-12-08, `main` pushed).
-CI runs there on Linux (the hosted macOS job never left the queue while private; see the
-note in `.github/workflows/ci.yml`).
+The source is **public**: https://github.com/DataAthleteChamp/algoflight (made public on
+2026-12-08 on the owner's instruction). There is no tagged release, no PyPI package, and
+none of the launch drafts in this directory have been posted.
 
-## Checklist before making it public (owner)
+Checked before the switch: the whole history was scanned for local paths, names, e-mail
+addresses and tokens (none found); commits carry only the owner's GitHub no-reply identity;
+tests and the demo pass on macOS and on Linux in CI.
 
-- [ ] Contest rules: no ongoing contest you are in restricts publishing tooling like this.
-- [ ] Name: trademark search for "AlgoFlight" done (package registries and GitHub were
-      clear on 2026-12-08; trademarks were not checked).
-- [ ] CI is green on `main` (Linux), and the macOS job is added back once public.
-- [ ] Enable private vulnerability reporting: repository Settings → Code security.
-      SECURITY.md points reporters there.
+## Still open (owner)
+
+- [ ] Trademark search for "AlgoFlight" (package registries and GitHub were clear on
+      2026-12-08; trademarks were not checked). Do this before a tagged release or PyPI upload.
 - [ ] Decide the dashboard stack question (D3 in `research/DESIGN_DECISIONS.md`).
-- [ ] Re-run `algoflight demo` and refresh the numbers and screenshots if anything changed.
+- [ ] Re-run `algoflight demo` and refresh numbers and images before posting anything
+      (`docs/development.md` has the commands).
 - [ ] Read the repository once as a stranger would: README top to bottom, then `algoflight demo`.
 
-Already done: nothing private in the tree or history (checked for local paths, names and
-secrets before the first push); clone URLs and the security contact filled in.
+## Commands for later
 
-## Commands
-
-Topics (safe while private):
+First release:
 
 ```sh
-gh repo edit DataAthleteChamp/algoflight --add-topic algorithms,benchmarking,stress-testing,competitive-programming,cpp,optimization,heuristics,reproducibility,developer-tools,agent-skills
-```
-
-When ready to go public:
-
-```sh
-gh repo edit DataAthleteChamp/algoflight --visibility public --accept-visibility-change-consequences
 git tag -a v0.1.0 -m "AlgoFlight 0.1.0" && git push origin v0.1.0
 gh release create v0.1.0 --title "AlgoFlight 0.1.0" --notes-file launch/release-notes-0.1.0.md
 ```

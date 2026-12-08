@@ -17,8 +17,8 @@ scope and `docs/architecture.md` for the layout before changing code.
 4. **No network code, no judge integration, no submission, no scraping.** Ever.
 5. **No material from ongoing contests** and nothing copied from the owner's private
    repositories. Examples are original problems.
-6. **Do not publish.** No `git push`, no package upload, no repository creation without the
-   owner's explicit instruction in the current conversation.
+6. **Do not release.** The source is public; tagging a release, uploading a package or
+   posting the launch drafts needs the owner's explicit instruction in the current conversation.
 7. Screenshots and recordings are captured from a real run (`docs/development.md`).
 
 ## Workflow
@@ -32,16 +32,18 @@ algoflight demo /tmp/af-demo --force      # the end-to-end check a user would ru
 - `api.py` functions return dicts and never print; `render.py` turns dicts into text.
 - New behaviour gets a test that fails without it. Statistics tests use hand-derived values.
 - User-supplied text reaches HTML only via `textContent`.
-- One focused commit per change, imperative subject, body says why.
+- One focused commit per change, imperative subject, body says why. No tool or AI
+  attribution lines (`Co-Authored-By` and the like) in commit messages or pull requests.
 
 ## Checkpoint (update when it changes)
 
 - **State (2026-12-08):** v0.1 MVP complete. 55 Python tests and the browser smoke test
   pass on macOS arm64; the suite and `demo --fast` pass on Linux in CI (Ubuntu, GCC,
-  Python 3.11 and 3.13). Pushed to a **private** repository; not public.
+  Python 3.11 and 3.13). Source public at github.com/DataAthleteChamp/algoflight; no tagged
+  release and no PyPI package yet.
 - **Not verified:** live `perf` profiling on Linux; skills loaded inside a real agent;
   whether skills help.
-- **Open decisions for the owner:** see `launch/PUBLISHING.md` (contest rules, trademark
-  check, dashboard stack D3, when to go public).
+- **Open decisions for the owner:** see `launch/PUBLISHING.md` (trademark check,
+  dashboard stack D3, first tagged release, PyPI, when to post the launch drafts).
 - **Next highest-value step:** `perf stat` counters in `benchmark`, verified on a Linux
   machine (see `docs/roadmap.md`).

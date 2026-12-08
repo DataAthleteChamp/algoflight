@@ -5,7 +5,7 @@ semantic versioning once 1.0 is reached; before that, minor versions may break t
 
 ## [0.1.0] - unreleased
 
-First working version. Not published.
+First working version. Source is public on GitHub; there is no tagged release or package yet.
 
 ### Added
 - `test`: run a solution on file and generated cases; diff, checker and scorer judging;
