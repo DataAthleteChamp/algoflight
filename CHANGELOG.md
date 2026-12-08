@@ -29,6 +29,6 @@ First working version. Not published.
 - Declared compliance policy with best-effort refusal for detected agents.
 
 ### Known limits
-- Developed and tested on macOS arm64 only. The Linux `perf` path is tested against sample
-  output, not a live run.
+- Developed on macOS arm64; tests and the demo also pass on Linux in CI. The Linux `perf`
+  profiling path is tested against sample output, not a live run.
 - Process isolation is not a sandbox; memory limits are checked after the run.

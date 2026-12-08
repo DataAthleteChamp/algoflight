@@ -20,4 +20,4 @@ agent the same rule you have: no claim without a measurement.
 
 MIT licensed. `algoflight demo` runs the full workflow in under a minute.
 
-<url>
+https://github.com/DataAthleteChamp/algoflight

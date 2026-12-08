@@ -36,11 +36,12 @@ algoflight demo /tmp/af-demo --force      # the end-to-end check a user would ru
 
 ## Checkpoint (update when it changes)
 
-- **State (2026-12-08):** v0.1 MVP complete locally; 46 Python tests and the browser smoke
-  test pass on macOS arm64. Not published anywhere.
-- **Not verified:** Linux (CI workflow written, never run); live `perf` profiling; skills
-  loaded inside a real agent; whether skills help.
-- **Open decisions for the owner:** dashboard stack (D3 in `research/DESIGN_DECISIONS.md`),
-  trademark check on the name, when to publish.
-- **Next highest-value step:** run the suite on Linux, then `perf stat` counters in
-  `benchmark` (see `docs/roadmap.md`).
+- **State (2026-12-08):** v0.1 MVP complete. 48 Python tests and the browser smoke test
+  pass on macOS arm64; the suite and `demo --fast` pass on Linux in CI (Ubuntu, GCC,
+  Python 3.11 and 3.13). Pushed to a **private** repository; not public.
+- **Not verified:** live `perf` profiling on Linux; skills loaded inside a real agent;
+  whether skills help.
+- **Open decisions for the owner:** see `launch/PUBLISHING.md` (contest and employer policy,
+  trademark check, dashboard stack D3, when to go public).
+- **Next highest-value step:** `perf stat` counters in `benchmark`, verified on a Linux
+  machine (see `docs/roadmap.md`).

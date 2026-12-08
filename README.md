@@ -30,7 +30,7 @@ Requires Python 3.11+ and a C++ compiler on macOS or Linux (Windows: use WSL).
 There are no Python dependencies.
 
 ```sh
-git clone <this repository> algoflight && cd algoflight
+git clone https://github.com/DataAthleteChamp/algoflight.git && cd algoflight
 uv tool install .        # or: pipx install .   or: pip install .
 algoflight doctor        # checks compiler, sanitizers, profiler, timing noise
 ```
@@ -204,9 +204,9 @@ Why it is built this way, and what it learned from existing tools and papers:
 
 Version 0.1, alpha. What is true today:
 
-- Developed and tested on macOS (Apple Silicon) only so far. Linux is supported by design
-  and a CI workflow for it is included, but it has not run yet; the `perf` profiling path
-  has only been tested against sample output, not a live run.
+- Developed on macOS (Apple Silicon). The test suite and the demo also pass on Linux in CI
+  (Ubuntu, GCC, Python 3.11 and 3.13). The `perf` profiling path has only been tested
+  against sample output, not a live run.
 - Isolation is **not** a sandbox: candidates get a scrubbed environment, a scratch
   directory and a time limit. Do not run code you do not trust. Container execution is planned.
 - The memory limit is checked after the run, not enforced during it.

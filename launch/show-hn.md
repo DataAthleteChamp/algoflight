@@ -39,7 +39,7 @@ should work and I would like to hear where it does not.
 
 `algoflight demo` runs the whole workflow in under a minute.
 
-Repo: <url>
+Repo: https://github.com/DataAthleteChamp/algoflight
 
 I would especially like criticism of the statistics (docs/statistics.md lists what I think
 the weak points are).

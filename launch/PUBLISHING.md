@@ -1,33 +1,38 @@
 # Before anything goes public
 
-## Checklist (owner)
+## Where things stand
+
+The repository exists and is **private**: https://github.com/DataAthleteChamp/algoflight (created 2026-12-08, `main` pushed).
+CI runs there on Linux and macOS.
+
+## Checklist before making it public (owner)
 
 - [ ] Contest rules: no ongoing contest you are in restricts publishing tooling like this.
 - [ ] Employer policy: open-source contribution and IP assignment checked.
 - [ ] Name: trademark search for "AlgoFlight" done (package registries and GitHub were
       clear on 2026-12-08; trademarks were not checked).
-- [ ] `git log` and the working tree contain nothing private: `git grep -n -i -E "token|secret|password|api[_-]?key"`.
-- [ ] Tests pass on Linux (CI has never run; run it on a private repository first).
+- [ ] CI is green on `main` (Linux and macOS).
+- [ ] Enable private vulnerability reporting: repository Settings → Code security.
+      SECURITY.md points reporters there.
 - [ ] Decide the dashboard stack question (D3 in `research/DESIGN_DECISIONS.md`).
-- [ ] Replace `<this repository>` in README.md and CONTRIBUTING.md with the real URL.
-- [ ] Add a real private contact to SECURITY.md.
-- [ ] Re-run `algoflight demo` and refresh the numbers and screenshots.
+- [ ] Re-run `algoflight demo` and refresh the numbers and screenshots if anything changed.
+- [ ] Read the repository once as a stranger would: README top to bottom, then `algoflight demo`.
 
-## Commands (not run; for when the checklist is done)
+Already done: nothing private in the tree or history (checked for local paths, names and
+secrets before the first push); clone URLs and the security contact filled in.
 
-Private first, so CI can be seen working before anyone else looks:
+## Commands
+
+Topics (safe while private):
 
 ```sh
-gh repo create algoflight --private --source . --remote origin \
-  --description "The open-source algorithm engineering lab for humans and AI agents. Stress-test, benchmark, profile and reproduce every improvement."
-git push -u origin main
-gh repo edit --add-topic algorithms,benchmarking,stress-testing,competitive-programming,cpp,optimization,heuristics,reproducibility,developer-tools,agent-skills
+gh repo edit DataAthleteChamp/algoflight --add-topic algorithms,benchmarking,stress-testing,competitive-programming,cpp,optimization,heuristics,reproducibility,developer-tools,agent-skills
 ```
 
 When ready to go public:
 
 ```sh
-gh repo edit --visibility public --accept-visibility-change-consequences
+gh repo edit DataAthleteChamp/algoflight --visibility public --accept-visibility-change-consequences
 git tag -a v0.1.0 -m "AlgoFlight 0.1.0" && git push origin v0.1.0
 gh release create v0.1.0 --title "AlgoFlight 0.1.0" --notes-file launch/release-notes-0.1.0.md
 ```

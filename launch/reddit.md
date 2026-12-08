@@ -29,6 +29,6 @@ plain about what it can and cannot enforce.
 
 `algoflight demo` shows all of it on two small made-up problems.
 
-<url>
+https://github.com/DataAthleteChamp/algoflight
 
 Feedback I am looking for: generators and input formats where the shrinker does badly.

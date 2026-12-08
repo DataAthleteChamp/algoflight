@@ -30,10 +30,10 @@ but **read a capsule before you share it**: your hypothesis text and scores are 
 
 ## Reporting a vulnerability
 
-Until the project has a public home, report privately to the maintainer who gave you access.
-After publication this section will name a private reporting channel. Please include the
-version (`algoflight --version`), your platform, and steps to reproduce. Good-faith reports
-are welcome and will be credited if you wish.
+Please report privately, not in a public issue: use **Security → Report a vulnerability**
+on the [repository page](https://github.com/DataAthleteChamp/algoflight/security/advisories/new) (GitHub private vulnerability
+reporting). Include the version (`algoflight --version`), your platform, and steps to
+reproduce. Good-faith reports are welcome and will be credited if you wish.
 
 In scope: anything that lets a web page or another local user read or change data through
 the dashboard; environment or path leakage into candidates or capsules beyond what is

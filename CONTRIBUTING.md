@@ -9,7 +9,7 @@ Thank you for considering it. The most valuable contributions, in order:
 ## Setup
 
 ```sh
-git clone <this repository> && cd algoflight
+git clone https://github.com/DataAthleteChamp/algoflight.git && cd algoflight
 uv venv && uv pip install -e . pytest hypothesis ruff
 .venv/bin/pytest
 .venv/bin/ruff check src tests

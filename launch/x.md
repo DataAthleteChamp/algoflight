@@ -10,7 +10,7 @@ AlgoFlight: an open-source local lab for algorithm engineering.
 
 No AI required. If you use an agent, it has to prove it too.
 
-<url>
+https://github.com/DataAthleteChamp/algoflight
 
 **Reply 1** (with `assets/screenshots/overview.png`)
 
