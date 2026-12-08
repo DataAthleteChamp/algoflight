@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="AlgoFlight">
+  <rect width="32" height="32" rx="7" fill="#141619"/>
+  <path d="M6 23.5 12.5 17l4 3L25 9.5" fill="none" stroke="#2bb07a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="25" cy="9.5" r="2.6" fill="#2bb07a"/>
+  <path d="M6 26.5h20" stroke="#3a3f46" stroke-width="1.2" stroke-linecap="round"/>
+</svg>

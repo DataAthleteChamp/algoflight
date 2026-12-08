@@ -73,7 +73,7 @@ other gate. Only its summary is displayed; the number of times it was consulted 
 **Why.** Every look at a holdout set leaks a little of it. This does not make overfitting
 impossible; it makes it slower and visible.
 
-## D9. Compliance is declared, opt-out is impossible, enforcement is best-effort
+## D9. Compliance is declared; enforcement is best-effort
 
 **Decision.** `[compliance] ai_assistance` is `allowed`, `forbidden` or `unspecified`. With
 `forbidden`, the CLI refuses to run when it detects a known agent environment variable.

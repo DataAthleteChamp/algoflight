@@ -350,7 +350,7 @@
           { name: "median case", values: xs.map((e) => e.wall_median), color: accent },
         ],
         legend: [{ name: "median case", color: accent, kind: "line" }, { name: "slowest case", color: neutral, kind: "line" }],
-        yFormat: (v) => fmt.secs(Math.max(0, v)),
+        yFormat: (v) => (v <= 0 ? "0" : fmt.secs(v)),
         tooltip: (i) => ({ title: `${xs[i].id} · ${xs[i].target}`, rows: [
           { name: "median case", value: fmt.secs(xs[i].wall_median), color: accent },
           { name: "slowest case", value: fmt.secs(xs[i].wall_max), color: neutral },
@@ -364,7 +364,8 @@
     if (!p) empty(right, "No profile yet. Run ", "algoflight profile", " on a slow input.");
     else {
       el("p", "sub", `${p.target} · ${p.input} · ${fmt.num(p.samples)} samples (${p.tool})`, right).style.margin = "0 0 10px";
-      AF.hbars(el("div", null, null, right), p.self.slice(0, 8).map((f) => ({ label: f.function, value: f.percent, text: f.percent.toFixed(1) + "%" })));
+      const hot = p.self.filter((f, i) => i < 6 && (f.percent >= 0.5 || i === 0));
+      AF.hbars(el("div", null, null, right), hot.map((f) => ({ label: f.function, value: f.percent, text: f.percent.toFixed(1) + "%" })));
       const link = el("a", "ghost", "Open flame graph", el("p", null, null, right));
       link.href = "profiles/" + p.flamegraph.split("/").pop(); link.target = "_blank"; link.rel = "noopener";
       el("p", "faint", "Share of samples in each function itself (not its callees).", right).style.margin = "6px 0 0";
