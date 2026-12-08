@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlgoFlight flame graph</title>
+<style>
+:root { color-scheme: dark; --bg:#0d0e10; --surface:#141619; --raised:#1a1d21; --border:rgba(255,255,255,.08); --strong:rgba(255,255,255,.18);
+  --text:#e9eaec; --muted:#9aa0a8; --a:#1d7a55; --b:#25926a; --c:#176348; --ink:#f2f7f4; --match:#f06f3d; --match-ink:#1a0d06;
+  --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace; --sans: Inter,system-ui,-apple-system,"Segoe UI",sans-serif; }
+@media (prefers-color-scheme: light) { :root { color-scheme: light; --bg:#f6f6f7; --surface:#fff; --raised:#fff; --border:rgba(12,14,16,.10); --strong:rgba(12,14,16,.25);
+  --text:#17191c; --muted:#5d636b; --a:#bfe3d2; --b:#a5d8c1; --c:#d6eee3; --ink:#0e2b1f; --match:#d8502f; --match-ink:#fff; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.45 var(--sans); padding: 20px 24px 40px; }
+h1 { font-size: 16px; margin: 0; font-weight: 600; } .sub { color: var(--muted); margin: 2px 0 14px; }
+.bar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+input, button { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 5px 9px; }
+input { width: 260px; max-width: 100%; } button { cursor: pointer; color: var(--muted); } button:hover { color: var(--text); border-color: var(--strong); }
+#crumb { color: var(--muted); font-family: var(--mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+#flame { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+.f { position: absolute; height: 19px; line-height: 19px; font-family: var(--mono); font-size: 11px; color: var(--ink); padding: 0 4px; overflow: hidden; white-space: nowrap;
+  border-radius: 2px; cursor: pointer; border: 0; text-align: left; box-shadow: inset -1px 0 0 var(--surface), inset 0 -1px 0 var(--surface); }
+.f.k0 { background: var(--a); } .f.k1 { background: var(--b); } .f.k2 { background: var(--c); }
+.f:hover, .f:focus-visible { filter: brightness(1.18); outline: none; } .f.up { opacity: .5; } .f.hit { background: var(--match); color: var(--match-ink); }
+table { border-collapse: collapse; width: 100%; margin-top: 6px; } th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .05em; padding: 0 10px 6px 0; border-bottom: 1px solid var(--border); }
+td { padding: 5px 10px 5px 0; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 12px; } td.n, th.n { text-align: right; white-space: nowrap; } td.fn { word-break: break-all; }
+h2 { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 22px 0 8px; font-weight: 600; }
+#tip { position: fixed; pointer-events: none; background: var(--raised); border: 1px solid var(--strong); border-radius: 6px; padding: 7px 9px; font-size: 12px; max-width: 460px; box-shadow: 0 6px 24px rgba(0,0,0,.28); z-index: 5; }
+#tip b { font-family: var(--mono); display: block; word-break: break-all; } #tip span { color: var(--muted); }
+.note { color: var(--muted); font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<h1 id="title"></h1>
+<div class="sub" id="subtitle"></div>
+<div class="bar">
+  <input id="search" type="search" placeholder="Highlight functions matching…" aria-label="Highlight functions">
+  <button id="reset" type="button">Reset zoom</button>
+  <span id="crumb"></span>
+</div>
+<div id="flame" role="img" aria-label="Flame graph: each box is a function, its width the share of samples; callers are above callees"></div>
+<div class="note">Callers on top, callees below. Width is the share of CPU samples. Click a frame to zoom in; the table underneath holds the same data.</div>
+<h2>Hottest functions</h2>
+<table><thead><tr><th>Function</th><th class="n">Self</th><th class="n">Inclusive</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="tip" hidden></div>
+<script>
+const DATA = /*__DATA__*/null;
+(() => {
+  const flame = document.getElementById("flame"), tip = document.getElementById("tip"), crumb = document.getElementById("crumb");
+  document.getElementById("title").textContent = DATA.title;
+  document.getElementById("subtitle").textContent = DATA.subtitle;
+  document.title = DATA.title + " · flame graph";
+  const root = DATA.tree, total = root.v, ROW = 20;
+  let focus = root, focusPath = [], query = "";
+  const pct = (v) => (100 * v / total).toFixed(1) + "%";
+  const hash = (s) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h % 3; };
+  function draw() {
+    flame.replaceChildren();
+    let depthMax = 0;
+    const place = (node, depth, left, width, dim) => {
+      if (width < 0.08) return;
+      depthMax = Math.max(depthMax, depth);
+      const box = document.createElement("button");
+      box.type = "button";
+      box.className = "f k" + hash(node.n) + (dim ? " up" : "") + (query && node.n.toLowerCase().includes(query) ? " hit" : "");
+      box.style.left = left + "%"; box.style.width = width + "%"; box.style.top = depth * ROW + "px";
+      if (width > 2.2) box.textContent = node.n;
+      box.setAttribute("aria-label", `${node.n}, ${pct(node.v)} of samples`);
+      box.addEventListener("pointermove", (e) => {
+        tip.replaceChildren();
+        const name = document.createElement("b"); name.textContent = node.n; tip.appendChild(name);
+        const info = document.createElement("span"); info.textContent = `${pct(node.v)} of all samples · ${node.v} samples`; tip.appendChild(info);
+        tip.hidden = false;
+        const r = tip.getBoundingClientRect();
+        tip.style.left = Math.max(8, Math.min(e.clientX + 14, innerWidth - r.width - 8)) + "px";
+        tip.style.top = (e.clientY + 16 + r.height > innerHeight ? e.clientY - r.height - 12 : e.clientY + 16) + "px";
+      });
+      box.addEventListener("pointerleave", () => { tip.hidden = true; });
+      box.addEventListener("click", () => { zoom(node); });
+      flame.appendChild(box);
+      return box;
+    };
+    focusPath.forEach((node, i) => place(node, i, 0, 100, true));
+    const walk = (node, depth, left, width) => {
+      place(node, depth, left, width, false);
+      let offset = left;
+      for (const child of node.c) { const w = width * child.v / node.v; walk(child, depth + 1, offset, w); offset += w; }
+    };
+    walk(focus, focusPath.length, 0, 100);
+    flame.style.height = (depthMax + 1) * ROW + 6 + "px";
+    crumb.textContent = focus === root ? "" : [...focusPath.slice(1), focus].map((n) => n.n).join(" › ");
+  }
+  function zoom(node) {
+    const path = [];
+    const find = (cur) => { if (cur === node) return true; for (const c of cur.c) { path.push(cur); if (find(c)) return true; path.pop(); } return false; };
+    find(root);
+    focus = node; focusPath = path; draw();
+  }
+  document.getElementById("reset").addEventListener("click", () => { focus = root; focusPath = []; draw(); });
+  document.getElementById("search").addEventListener("input", (e) => { query = e.target.value.trim().toLowerCase(); draw(); });
+  const self = new Map(), incl = new Map();
+  const tally = (node, seen) => {
+    const kids = node.c.reduce((s, c) => s + c.v, 0);
+    if (node !== root) { self.set(node.n, (self.get(node.n) || 0) + node.v - kids); if (!seen.has(node.n)) incl.set(node.n, (incl.get(node.n) || 0) + node.v); }
+    const next = new Set(seen); next.add(node.n);
+    for (const c of node.c) tally(c, next);
+  };
+  tally(root, new Set());
+  const rows = document.getElementById("rows");
+  [...self.entries()].sort((a, b) => b[1] - a[1]).slice(0, 25).forEach(([name, v]) => {
+    const tr = document.createElement("tr");
+    const cells = [[name, "fn"], [pct(v), "n"], [pct(incl.get(name) || 0), "n"]];
+    for (const [text, cls] of cells) { const td = document.createElement("td"); td.className = cls; td.textContent = text; tr.appendChild(td); }
+    rows.appendChild(tr);
+  });
+  draw();
+})();
+</script>
+</body>
+</html>
